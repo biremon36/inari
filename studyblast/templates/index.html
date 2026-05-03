@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyBlast Math – Ôn thi Toán thông minh</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0a1a;--bg2:#111128;--card:#1a1a35;--card2:#1e1e40;
+  --purple:#7c3aed;--violet:#6366f1;--pink:#ec4899;--cyan:#06b6d4;
+  --gold:#f59e0b;--green:#10b981;
+  --text:#f1f5f9;--muted:#94a3b8;--border:#2d2d5e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── Background animated blobs ── */
+.bg-blobs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;animation:drift 12s ease-in-out infinite alternate}
+.blob1{width:500px;height:500px;background:var(--purple);top:-100px;left:-100px;animation-delay:0s}
+.blob2{width:400px;height:400px;background:var(--pink);bottom:-100px;right:-100px;animation-delay:-4s}
+.blob3{width:300px;height:300px;background:var(--cyan);top:40%;left:40%;animation-delay:-8s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.15)}}
+
+/* ── Layout ── */
+.container{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 24px 80px}
+
+/* ── Hero ── */
+.hero{text-align:center;padding:80px 0 50px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);border-radius:999px;padding:8px 20px;font-size:.85rem;color:#a78bfa;margin-bottom:28px;animation:fadeDown .7s ease}
+.hero h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:900;line-height:1.1;margin-bottom:20px;animation:fadeDown .8s .1s both}
+.hero h1 span{background:linear-gradient(135deg,var(--purple),var(--pink),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:1.1rem;color:var(--muted);max-width:560px;margin:0 auto 40px;animation:fadeDown .8s .2s both}
+
+/* ── Upload Zone ── */
+.upload-section{animation:fadeUp .9s .3s both}
+.drop-zone{border:2px dashed var(--border);border-radius:24px;padding:60px 40px;text-align:center;cursor:pointer;transition:all .3s;background:var(--card);position:relative;overflow:hidden}
+.drop-zone::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,.05),rgba(236,72,153,.05));opacity:0;transition:opacity .3s}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--purple);box-shadow:0 0 40px rgba(124,58,237,.25)}
+.drop-zone:hover::before,.drop-zone.dragover::before{opacity:1}
+.drop-icon{font-size:3.5rem;margin-bottom:16px;display:block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.drop-zone h3{font-size:1.2rem;font-weight:700;margin-bottom:8px}
+.drop-zone p{color:var(--muted);font-size:.9rem;margin-bottom:24px}
+.btn-upload{background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;border:none;padding:14px 36px;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:10px}
+.btn-upload:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(124,58,237,.5)}
+.file-types{margin-top:16px;color:var(--muted);font-size:.8rem}
+.file-types span{background:rgba(255,255,255,.07);padding:3px 10px;border-radius:6px;margin:0 3px}
+#file-input{display:none}
+
+/* ── Progress ── */
+.progress-wrap{display:none;margin-top:20px}
+.progress-bar{height:6px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));border-radius:99px;transition:width .4s;animation:shimmer 1.5s linear infinite}
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.progress-text{text-align:center;margin-top:10px;color:var(--muted);font-size:.9rem}
+
+/* ── Results ── */
+#results{display:none;margin-top:48px;animation:fadeUp .6s ease}
+
+/* ── Stats Cards ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;text-align:center;transition:transform .3s}
+.stat-card:hover{transform:translateY(-4px)}
+.stat-num{font-size:2rem;font-weight:800;margin-bottom:4px}
+.stat-label{color:var(--muted);font-size:.82rem}
+
+/* ── Topics ── */
+.section-title{font-size:1.3rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.topics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:40px}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.topic-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.03),transparent);pointer-events:none}
+.topic-card:hover{transform:translateY(-5px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.topic-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.topic-emoji{font-size:1.8rem;width:46px;height:46px;display:grid;place-items:center;border-radius:14px}
+.topic-name{font-weight:700;font-size:1rem}
+.topic-count{font-size:.8rem;color:var(--muted);margin-top:2px}
+.topic-tips{list-style:none;padding:0}
+.topic-tips li{font-size:.82rem;color:var(--muted);padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);display:flex;gap:8px}
+.topic-tips li::before{content:'→';color:inherit;opacity:.6;flex-shrink:0}
+
+/* ── Quiz ── */
+.quiz-section{margin-bottom:40px}
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:20px;animation:fadeUp .4s ease}
+.quiz-q{font-size:1rem;font-weight:600;margin-bottom:18px;line-height:1.5}
+.quiz-opts{display:grid;gap:10px}
+.opt-btn{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:12px 18px;text-align:left;color:var(--text);cursor:pointer;transition:all .25s;font-size:.9rem;font-family:inherit}
+.opt-btn:hover:not(:disabled){background:rgba(124,58,237,.2);border-color:var(--purple)}
+.opt-btn.correct{background:rgba(16,185,129,.2);border-color:var(--green);color:#6ee7b7}
+.opt-btn.wrong{background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5}
+.quiz-explain{margin-top:14px;padding:12px 16px;background:rgba(99,102,241,.1);border-left:3px solid var(--violet);border-radius:0 10px 10px 0;font-size:.88rem;color:#a5b4fc;display:none}
+.quiz-score{text-align:center;font-size:1.1rem;font-weight:700;padding:16px;background:var(--card);border-radius:16px;margin-bottom:24px;border:1px solid var(--border)}
+
+/* ── Formulas ── */
+.formulas-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:40px}
+.formula-item{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-family:monospace;font-size:.88rem;color:#c4b5fd;display:flex;align-items:flex-start;gap:10px}
+.formula-item::before{content:'⊢';opacity:.5;flex-shrink:0}
+
+/* ── Preview ── */
+.preview-box{background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:40px;max-height:200px;overflow-y:auto;font-size:.85rem;color:var(--muted);line-height:1.7;white-space:pre-wrap}
+
+/* ── Summary banner ── */
+.summary-banner{background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(236,72,153,.15));border:1px solid rgba(124,58,237,.3);border-radius:20px;padding:24px;margin-bottom:32px;font-size:.95rem;line-height:1.7}
+
+/* ── Animations ── */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Responsive ── */
+@media(max-width:640px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .topics-grid{grid-template-columns:1fr}
+}
+
+/* ── Loader spinner ── */
+.spinner{display:inline-block;width:20px;height:20px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Confetti particle ── */
+.confetti{position:fixed;pointer-events:none;z-index:9999;font-size:1.5rem;animation:confettiFall 3s forwards}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="bg-blobs">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+</div>
+
+<div class="container">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">🚀 <span>AI-Powered · Toán học · Ôn thi thông minh</span></div>
+    <h1>Study<span>Blast</span> Math</h1>
+    <p>Upload tài liệu Toán → Phân tích chủ đề → Luyện quiz ngay lập tức. Học thông minh, không học vẹt!</p>
+  </div>
+
+  <!-- Upload -->
+  <div class="upload-section">
+    <div class="drop-zone" id="drop-zone">
+      <span class="drop-icon">📂</span>
+      <h3>Kéo thả tài liệu vào đây</h3>
+      <p>Hỗ trợ PDF, Word (.docx), Text (.txt) – tối đa 16MB</p>
+      <button class="btn-upload" id="btn-browse">📎 Chọn file ôn thi</button>
+      <input type="file" id="file-input" accept=".pdf,.docx,.txt"/>
+      <div class="file-types">
+        <span>PDF</span><span>DOCX</span><span>TXT</span>
+      </div>
+    </div>
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text">Đang xử lý...</div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <!-- Summary -->
+    <div class="summary-banner" id="summary-text"></div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="s-words" style="background:linear-gradient(135deg,#7c3aed,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent">0</div>
+        <div class="stat-label">Từ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-sentences" style="background:linear-gradient(135deg,#ec4899,#f43f5e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">0</div>
+        <div class="stat-label">Câu</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-topics" style="background:linear-gradient(135deg,#06b6d4,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent">0</div>
+        <div class="stat-label">Chủ đề Toán</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="s-formulas" style="background:linear-gradient(135deg,#f59e0b,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent">0</div>
+        <div class="stat-label">Công thức</div>
+      </div>
+    </div>
+
+    <!-- Topics -->
+    <div class="section-title">📚 Chủ đề phát hiện</div>
+    <div class="topics-grid" id="topics-grid"></div>
+
+    <!-- Formulas -->
+    <div id="formulas-section" style="display:none">
+      <div class="section-title">🔬 Công thức trích xuất</div>
+      <div class="formulas-box" id="formulas-list"></div>
+    </div>
+
+    <!-- Text Preview -->
+    <div class="section-title">📄 Xem trước nội dung</div>
+    <div class="preview-box" id="preview-box"></div>
+
+    <!-- Quiz -->
+    <div class="quiz-section">
+      <div class="section-title">🎯 Câu hỏi luyện tập</div>
+      <div class="quiz-score" id="quiz-score" style="display:none"></div>
+      <div id="quiz-container"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+const btnBrowse = document.getElementById('btn-browse');
+const progressWrap = document.getElementById('progress-wrap');
+const progressFill = document.getElementById('progress-fill');
+const progressText = document.getElementById('progress-text');
+const results = document.getElementById('results');
+
+let quizAnswers = [], totalScore = 0, answered = 0;
+
+btnBrowse.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+
+function handleFile(file) {
+  progressWrap.style.display = 'block';
+  results.style.display = 'none';
+  animateProgress();
+  const fd = new FormData();
+  fd.append('file', file);
+  fetch('/upload', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      progressFill.style.width = '100%';
+      progressText.textContent = '✅ Phân tích xong!';
+      setTimeout(() => {
+        progressWrap.style.display = 'none';
+        if (data.error) { alert('❌ ' + data.error); return; }
+        renderResults(data);
+      }, 600);
+    })
+    .catch(() => { progressText.textContent = '❌ Có lỗi xảy ra!'; });
+}
+
+function animateProgress() {
+  let w = 0;
+  const steps = [15, 35, 55, 72, 88];
+  const msgs = ['Đọc file...', 'Trích xuất văn bản...', 'Phân tích chủ đề...', 'Tạo câu hỏi...', 'Hoàn thiện...'];
+  steps.forEach((target, i) => {
+    setTimeout(() => {
+      progressFill.style.width = target + '%';
+      progressText.textContent = msgs[i];
+    }, i * 500);
+  });
+}
+
+function renderResults(data) {
+  results.style.display = 'block';
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  document.getElementById('summary-text').textContent = '💡 ' + data.summary;
+  animateNum('s-words', data.stats.words);
+  animateNum('s-sentences', data.stats.sentences);
+  animateNum('s-topics', data.topics.length);
+  animateNum('s-formulas', data.formulas.length);
+
+  renderTopics(data.topics);
+  renderFormulas(data.formulas);
+  document.getElementById('preview-box').textContent = data.text_preview;
+  renderQuiz(data.questions);
+  launchConfetti();
+}
+
+function animateNum(id, target) {
+  const el = document.getElementById(id);
+  let cur = 0, step = Math.ceil(target / 40);
+  const iv = setInterval(() => {
+    cur = Math.min(cur + step, target);
+    el.textContent = cur.toLocaleString();
+    if (cur >= target) clearInterval(iv);
+  }, 30);
+}
+
+function renderTopics(topics) {
+  const grid = document.getElementById('topics-grid');
+  grid.innerHTML = '';
+  topics.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.style.animationDelay = (i * 0.08) + 's';
+    card.style.borderColor = t.color + '44';
+    card.innerHTML = `
+      <div class="topic-header">
+        <div class="topic-emoji" style="background:${t.color}22;color:${t.color}">${t.emoji}</div>
+        <div>
+          <div class="topic-name">${t.name}</div>
+          <div class="topic-count" style="color:${t.color}">${t.count} lần xuất hiện</div>
+        </div>
+      </div>
+      <ul class="topic-tips" style="--tip-color:${t.color}">
+        ${t.tips.map(tip => `<li style="color:${t.color}99">${tip}</li>`).join('')}
+      </ul>`;
+    card.style.setProperty('--c', t.color);
+    grid.appendChild(card);
+  });
+}
+
+function renderFormulas(formulas) {
+  const sec = document.getElementById('formulas-section');
+  const list = document.getElementById('formulas-list');
+  if (!formulas.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  list.innerHTML = formulas.map(f => `<div class="formula-item">${escHtml(f)}</div>`).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderQuiz(questions) {
+  const container = document.getElementById('quiz-container');
+  const scoreEl = document.getElementById('quiz-score');
+  container.innerHTML = '';
+  scoreEl.style.display = 'none';
+  quizAnswers = []; totalScore = 0; answered = 0;
+
+  questions.forEach((q, qi) => {
+    quizAnswers.push(null);
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `
+      <div class="quiz-q">❓ Câu ${qi+1}: ${escHtml(q.q)}</div>
+      <div class="quiz-opts" id="opts-${qi}">
+        ${q.opts.map((o,oi) => `<button class="opt-btn" id="opt-${qi}-${oi}" onclick="answer(${qi},${oi},${q.ans},'${escHtml(q.explain).replace(/'/g,"&#39;")}')">
+          <strong>${String.fromCharCode(65+oi)}.</strong> ${escHtml(o)}
+        </button>`).join('')}
+      </div>
+      <div class="quiz-explain" id="exp-${qi}">${escHtml(q.explain)}</div>`;
+    container.appendChild(card);
+  });
+}
+
+function answer(qi, chosen, correct, explain) {
+  const btns = document.querySelectorAll(`#opts-${qi} .opt-btn`);
+  if (btns[0].disabled) return;
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    else if (i === chosen) b.classList.add('wrong');
+  });
+  document.getElementById(`exp-${qi}`).style.display = 'block';
+  if (chosen === correct) totalScore++;
+  answered++;
+  const total = document.querySelectorAll('.quiz-card').length;
+  if (answered === total) {
+    const scoreEl = document.getElementById('quiz-score');
+    const pct = Math.round(totalScore/total*100);
+    const emoji = pct>=80?'🏆':pct>=60?'👍':'💪';
+    scoreEl.innerHTML = `${emoji} Kết quả: <span style="color:${pct>=80?'#10b981':pct>=60?'#f59e0b':'#ec4899'}">${totalScore}/${total} (${pct}%)</span> – ${pct>=80?'Xuất sắc!':pct>=60?'Khá tốt!':'Cần luyện thêm!'}`;
+    scoreEl.style.display = 'block';
+    scoreEl.scrollIntoView({ behavior:'smooth' });
+    if (pct >= 80) launchConfetti();
+  }
+}
+
+function launchConfetti() {
+  const emojis = ['🎉','⭐','🌟','✨','🎊','🎈','🏆','💫'];
+  for (let i = 0; i < 18; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-2rem';
+      el.style.animationDuration = (2 + Math.random() * 2) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 120);
+  }
+}
+</script>
+</body>
+</html>
